@@ -490,9 +490,14 @@ const key='appliedEnergiesReportsV1';
 const recentKey='appliedEnergiesRecentValuesV1';
 const getRecent=()=>{try{return JSON.parse(localStorage.getItem(recentKey)||'{}')}catch(e){return {}}};
 const recentValues=getRecent();
+const drillerKey='appliedEnergiesLocalDrillerV1';
+function localDate(value=new Date()){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+let createdAt=new Date().toISOString();
+function newFields(){let driller='';try{driller=localStorage.getItem(drillerKey)??recentValues.drillers?.[0]??''}catch(e){}return {startDate:localDate(),blastingCo:'Applied Energies LLC',drillers:driller};}
+$('[data-field="drillers"]').addEventListener('change',e=>{try{localStorage.setItem(drillerKey,e.target.value.trim())}catch(err){}});
 function setupRecentSuggestions(){
  fields.forEach((field,index)=>{
-  if(field.readOnly)return;
+  if(field.readOnly||field.type==='date')return;
   const id='recent-'+field.dataset.field;
   let dl=document.getElementById(id);
   if(!dl){dl=document.createElement('datalist');dl.id=id;document.body.appendChild(dl)}
@@ -616,9 +621,9 @@ function fillFields(data){
 }
 const ACTIVE_DRAFT_KEY='appliedEnergiesDrillLogActiveDraftV1';let activeDraftTimer=null,restoredHoleDetailsDraft=null;
 function clearActiveDraft(){if(activeDraftTimer)clearTimeout(activeDraftTimer);activeDraftTimer=null;try{localStorage.removeItem(ACTIVE_DRAFT_KEY)}catch(e){}}
-function saveActiveDraft(){if(!dirty)return;try{syncPageComments();const savedReport=JSON.parse(JSON.stringify(report));delete savedReport.holes;savedReport.pages||=[{holes:{}}];const overlay=$('#holeDetailsOverlay');const modal=activeHoleDetails&&overlay&&!overlay.hidden?{...activeHoleDetails,status:$('#holeStatusSelect').value,notes:$('#holeGeologyNotes').value}:null;localStorage.setItem(ACTIVE_DRAFT_KEY,JSON.stringify({id:currentId||null,updated:new Date().toISOString(),pageIndex,fields:fieldData(),report:savedReport,modal}));$('#saveStatus').textContent='Draft autosaved · '+new Date().toLocaleTimeString()}catch(e){$('#saveStatus').textContent='Autosave unavailable — check device storage'}}
+function saveActiveDraft(){if(!dirty)return;try{syncPageComments();const savedReport=JSON.parse(JSON.stringify(report));delete savedReport.holes;savedReport.pages||=[{holes:{}}];const overlay=$('#holeDetailsOverlay');const modal=activeHoleDetails&&overlay&&!overlay.hidden?{...activeHoleDetails,status:$('#holeStatusSelect').value,notes:$('#holeGeologyNotes').value}:null;localStorage.setItem(ACTIVE_DRAFT_KEY,JSON.stringify({id:currentId||null,createdAt,updated:new Date().toISOString(),pageIndex,fields:fieldData(),report:savedReport,modal}));$('#saveStatus').textContent='Draft autosaved · '+new Date().toLocaleTimeString()}catch(e){$('#saveStatus').textContent='Autosave unavailable — check device storage'}}
 function scheduleActiveDraftSave(){if(activeDraftTimer)clearTimeout(activeDraftTimer);activeDraftTimer=setTimeout(saveActiveDraft,350)}
-function restoreActiveDraft(){try{const d=JSON.parse(localStorage.getItem(ACTIVE_DRAFT_KEY)||'null');if(!d||!d.report)return;currentId=d.id||null;report=JSON.parse(JSON.stringify(d.report));delete report.holes;if(!Array.isArray(report.pages)||!report.pages.length)report.pages=[{holes:{}}];pageIndex=Math.max(0,Math.min(Number(d.pageIndex)||0,report.pages.length-1));fillFields(d.fields||{});$('#layoutSelect').value=report.layout||'straight';const saved=currentId?getStore()[currentId]:null;$('#reportTitle').textContent=saved?label(saved):'Recovered autosaved drilling draft';$('#saveStatus').textContent='Recovered autosaved draft · '+new Date(d.updated||Date.now()).toLocaleString();restoredHoleDetailsDraft=d.modal||null;dirty=true}catch(e){restoredHoleDetailsDraft=null}}
+function restoreActiveDraft(){try{const d=JSON.parse(localStorage.getItem(ACTIVE_DRAFT_KEY)||'null');if(!d||!d.report)return;currentId=d.id||null;createdAt=d.createdAt||(currentId?creationDate(getStore()[currentId]||d):d.updated)||new Date().toISOString();report=JSON.parse(JSON.stringify(d.report));delete report.holes;if(!Array.isArray(report.pages)||!report.pages.length)report.pages=[{holes:{}}];pageIndex=Math.max(0,Math.min(Number(d.pageIndex)||0,report.pages.length-1));fillFields(d.fields||{});$('#layoutSelect').value=report.layout||'straight';const saved=currentId?getStore()[currentId]:null;$('#reportTitle').textContent=saved?label(saved):'Recovered autosaved drilling draft';$('#saveStatus').textContent='Recovered autosaved draft · '+new Date(d.updated||Date.now()).toLocaleString();restoredHoleDetailsDraft=d.modal||null;dirty=true}catch(e){restoredHoleDetailsDraft=null}}
 window.addEventListener('pagehide',saveActiveDraft);window.addEventListener('beforeunload',saveActiveDraft);
 function markDirty(){dirty=true;$('#saveStatus').textContent='Changes pending autosave';scheduleActiveDraftSave()}
 function updateMetrics(){
@@ -659,16 +664,16 @@ function updateTonnage(){
 function fmt(n){return Number(n.toFixed(1)).toString()}
 function newReport(){
  if(dirty&&!confirm('Discard your unsaved changes and start a new document?'))return;
- let choice=prompt('Choose column layout: type STRAIGHT or OFFSET','STRAIGHT');if(choice===null)return;
- let layout=choice.trim().toLowerCase();if(!['straight','offset'].includes(layout)){alert('Please enter STRAIGHT or OFFSET.');return}
- clearActiveDraft();currentId=null;pageIndex=0;report={layout,pages:[{holes:{},comments:''}],holes:{},completed:false};fillFields({});$('#layoutSelect').value=layout;$('#reportTitle').textContent='New Drilling & Shot Report';$('#saveStatus').textContent='Not saved';buildGrid();updateMetrics();dirty=false;
+ let layout='straight';createdAt=new Date().toISOString();
+ clearActiveDraft();currentId=null;pageIndex=0;report={layout,pages:[{holes:{},comments:''}],holes:{},completed:false};fillFields(newFields());$('#layoutSelect').value=layout;$('#reportTitle').textContent='New Drilling & Shot Report';$('#saveStatus').textContent='Not saved';buildGrid();updateMetrics();dirty=false;
 }
 function save(asNew=false){
- let store=getStore();if(asNew||!currentId)currentId='r'+Date.now();
- syncPageComments();let savedReport=JSON.parse(JSON.stringify(report));delete savedReport.holes;savedReport.pages ||= [{holes:{}}];let data={id:currentId,updated:new Date().toISOString(),fields:fieldData(),report:savedReport};
+ let store=getStore();if(asNew){createdAt=new Date().toISOString();currentId=null;}if(!currentId)currentId='r'+Date.now();
+ syncPageComments();let savedReport=JSON.parse(JSON.stringify(report));delete savedReport.holes;savedReport.pages ||= [{holes:{}}];let data={id:currentId,createdAt,updated:new Date().toISOString(),fields:fieldData(),report:savedReport};
  store[currentId]=data;setStore(store);dirty=false;clearActiveDraft();$('#saveStatus').textContent='Saved';$('#reportTitle').textContent=label(data);renderSaved();
 }
-function label(d){let f=d.fields||{};return [f.customerName||'Untitled',f.jobNumber||f.shotTicket||'No job #'].join(' · ')}
+function creationDate(d){const m=String(d.id||'').match(/^r(\d{13})/);return d.createdAt||(m?new Date(Number(m[1])).toISOString():d.updated)||new Date().toISOString();}
+function label(d){return [localDate(creationDate(d)).replace(/-/g,''),d.fields?.customerName||'Untitled'].join(' · ')}
 function renderSaved(){
  let store=getStore(),list=$('#savedList');list.innerHTML='';
  let arr=Object.values(store).sort((a,b)=>b.updated.localeCompare(a.updated));
@@ -677,7 +682,7 @@ function renderSaved(){
 }
 function load(id){
  if(dirty&&!confirm('Discard your unsaved changes and open this saved report?'))return;
- let d=getStore()[id];if(!d)return;clearActiveDraft();currentId=id;report=JSON.parse(JSON.stringify(d.report||{layout:'straight',holes:{}}));if(!Array.isArray(report.pages))report.pages=[{holes:report.holes||{}}];if(!report.pages.length)report.pages=[{holes:{}}];delete report.holes;pageIndex=0;if(report.pages.every(p=>p.comments===undefined)&&d.fields?.comments)report.pages[report.pages.length-1].comments=d.fields.comments;fillFields(d.fields);$('#layoutSelect').value=report.layout||'straight';$('#reportTitle').textContent=label(d);$('#saveStatus').textContent='Saved';buildGrid();updateMetrics();dirty=false;
+ let d=getStore()[id];if(!d)return;clearActiveDraft();currentId=id;createdAt=creationDate(d);report=JSON.parse(JSON.stringify(d.report||{layout:'straight',holes:{}}));if(!Array.isArray(report.pages))report.pages=[{holes:report.holes||{}}];if(!report.pages.length)report.pages=[{holes:{}}];delete report.holes;pageIndex=0;if(report.pages.every(p=>p.comments===undefined)&&d.fields?.comments)report.pages[report.pages.length-1].comments=d.fields.comments;fillFields(d.fields);$('#layoutSelect').value=report.layout||'straight';$('#reportTitle').textContent=label(d);$('#saveStatus').textContent='Saved';buildGrid();updateMetrics();dirty=false;
 }
 function addPage(){
  if(!Array.isArray(report.pages))report.pages=[{holes:report.holes||{}}];
@@ -890,7 +895,7 @@ $('#restoreFile').addEventListener('change',e=>restoreBackup(e.target.files?.[0]
 // Interoperable single-report format. Never overwrite an existing report on import.
 function snapshotEditableReport(){
  syncPageComments();
- const data={id:currentId||'draft',updated:new Date().toISOString(),fields:fieldData(),report:JSON.parse(JSON.stringify(report))};
+ const data={id:currentId||'draft',createdAt,updated:new Date().toISOString(),fields:fieldData(),report:JSON.parse(JSON.stringify(report))};
  delete data.report.holes;
  return {format:'applied-energies-editable-report',version:1,exportedAt:new Date().toISOString(),data};
 }
@@ -902,7 +907,7 @@ function downloadJsonFile(json,filename){
 async function shareEditableReport(){
  const payload=snapshotEditableReport();
  const json=JSON.stringify(payload,null,2);
- const name='Applied_Energies_Editable_'+new Date().toISOString().slice(0,10)+'.json';
+ const name=label(payload.data).replace(/[\\/:*?"<>|]/g,'_')+'.json';
  const file=new File([json],name,{type:'application/json'});
  try{
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
@@ -924,7 +929,7 @@ async function importEditableReport(file){
   if(!confirm('Import this report as a NEW editable copy? Your existing reports will not be replaced.'))return;
   const store=getStore();let id;
   do{id='r'+Date.now()+'-'+Math.random().toString(36).slice(2,8)}while(store[id]);
-  store[id]={id,updated:new Date().toISOString(),fields:incoming.fields,report:incoming.report};
+  store[id]={id,createdAt:creationDate(incoming),updated:new Date().toISOString(),fields:incoming.fields,report:incoming.report};
   setStore(store);renderSaved();load(id);
   alert('Imported as a new editable copy. Original reports were not changed.');
  }catch(err){alert('Import failed: '+err.message)}
@@ -935,7 +940,7 @@ $('#importEditableBtn').onclick=()=>$('#importEditableFile').click();
 $('#importEditableFile').addEventListener('change',e=>importEditableReport(e.target.files?.[0]));
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
-restoreActiveDraft();buildGrid();updateMetrics();renderSaved();if(restoredHoleDetailsDraft){const d=restoredHoleDetailsDraft;openHoleDetails(d.row,d.column,d.page);$('#holeStatusSelect').value=d.status||'';$('#holeGeologyNotes').value=d.notes||'';}
+fillFields(newFields());restoreActiveDraft();buildGrid();updateMetrics();renderSaved();if(restoredHoleDetailsDraft){const d=restoredHoleDetailsDraft;openHoleDetails(d.row,d.column,d.page);$('#holeStatusSelect').value=d.status||'';$('#holeGeologyNotes').value=d.notes||'';}
 
 
 // Module navigation. Existing drill report data remains stored under its original keys.
