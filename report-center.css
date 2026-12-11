@@ -1,0 +1,286 @@
+
+:root{font-family:Arial,Helvetica,sans-serif;color:#111;background:#f3f4f6}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#171717;color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;letter-spacing:.4px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:9px;flex-shrink:0}
+@media(max-width:480px){.brand-logo{width:52px;height:52px}header h1{font-size:17px}}
+header small{color:#ddd}
+main{max-width:1500px;margin:18px auto;padding:0 14px}
+.panel{background:#fff;border:1px solid #d1d5db;border-radius:10px;padding:15px;margin-bottom:14px;box-shadow:0 1px 2px #0000000c}
+h2{font-size:16px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 10px}
+button,select,input{font:inherit}
+button{border:1px solid #222;background:#222;color:#fff;border-radius:7px;padding:9px 13px;cursor:pointer}
+button.secondary{background:#fff;color:#222}
+button.danger{background:#9b1c1c;border-color:#9b1c1c}
+button:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+label{font-size:12px;font-weight:700;display:block}
+input,select{width:100%;margin-top:4px;padding:8px;border:1px solid #aaa;border-radius:5px;background:#fff;min-width:0}
+.hole .ob::placeholder,.hole .depth::placeholder{color:transparent}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.saved-list{display:flex;gap:8px;flex-wrap:wrap}
+.saved-item{border:1px solid #bbb;border-radius:8px;padding:9px 11px;display:flex;gap:8px;align-items:center;max-width:100%}
+.saved-item span{font-size:13px}
+.hint{color:#555;font-size:12px;line-height:1.4}
+.status{font-size:12px;color:#166534;margin-left:6px}
+.grid-wrap{overflow-x:auto;padding-bottom:4px}
+.hole-grid{display:grid;grid-template-columns:34px repeat(25,minmax(64px,1fr));min-width:1635px;border-top:2px solid #111;border-left:2px solid #111}
+.corner,.colhead,.rowhead,.hole{border-right:1px solid #222;border-bottom:1px solid #222;min-height:54px}
+.corner,.colhead,.rowhead{display:flex;align-items:center;justify-content:center;font-weight:700;background:#f7f7f7}
+.colhead{min-height:32px}
+.rowhead{min-height:54px}
+.hole{position:relative;background:#fff;padding:0;display:flex;align-items:stretch}
+.hole.shift{transform:translateX(0)}
+.hole .ob,.hole .depth{position:absolute;width:78%;height:46%;border:0;margin:0;border-radius:0;padding:0 2px;font-size:12px;line-height:1;background:transparent;z-index:1;font-weight:800;appearance:textfield;-moz-appearance:textfield;letter-spacing:-.3px}
+.hole .ob::-webkit-inner-spin-button,.hole .ob::-webkit-outer-spin-button,.hole .depth::-webkit-inner-spin-button,.hole .depth::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.hole .ob{left:0;top:0;width:43%;clip-path:none;text-align:left;padding:0 0 0 1px}
+.hole .extra{position:absolute;right:0;top:0;width:43%;height:46%;border:0;border-radius:0;background:transparent;text-align:right;padding:0 1px;font-size:12px;font-weight:800;z-index:1;min-width:0}
+.hole .extra:focus{background:#eaf2ff;outline:0}
+.hole .depth{right:0;bottom:-2px;height:70%;font-size:14pt;line-height:1;clip-path:none;text-align:right;padding:0 0 0 0}
+.hole:after{content:none}
+.hole:focus-within{outline:2px solid #2563eb;outline-offset:-2px;z-index:2}
+.hole{touch-action:pan-x pan-y}
+.comments{width:100%;min-height:90px;resize:vertical;border:1px solid #aaa;border-radius:5px;padding:9px;font:inherit}
+.hole .ob:focus,.hole .depth:focus{background:#eaf2ff;outline:0}
+.hole small{position:absolute;font-size:8px;color:#777;pointer-events:none;z-index:0}
+.hole .obtag{left:2px;top:2px}
+.hole .dtag{right:2px;bottom:2px}
+.metrics{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.metrics span{font-weight:400}
+.hidden{display:none!important}
+#printPages{display:none}
+.page-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#printPages .print-page{break-after:page;page-break-after:always}
+#printPages .print-page:last-child{break-after:auto;page-break-after:auto}
+#printPages .page-number{text-align:right;font-size:10px;font-weight:700;margin:2px 0 4px}
+#reportTitle{font-size:17px;font-weight:700}
+@media(max-width:850px){.grid2{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}main{padding:0 8px}.panel{padding:11px}}
+@media print{
+ @page{size:portrait;margin:0.2in}
+ html,body{width:100%;height:auto;background:#fff!important}
+ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header,.no-print,#savedPanel,body>main{display:none!important}
+ #printPages{display:block!important}
+ #printPages .print-page{width:100%;break-after:page;page-break-after:always}
+ #printPages .print-page:last-child{break-after:auto;page-break-after:auto}
+ #printPages main{max-width:none;width:100%;margin:0;padding:0}
+ #printPages .panel{break-inside:avoid;page-break-inside:avoid}
+ #reportTitle{font-size:15px}
+ .topline{margin:0 0 5px!important}
+ .panel{border:1px solid #333;border-radius:0;box-shadow:none;padding:4px;margin:0 0 3px;break-inside:avoid;page-break-inside:avoid}
+ .fields input,.fields select{border:1px solid #555!important;border-radius:0!important;padding:2px!important;min-height:19px}
+ .grid2>div{border:1px solid #555;padding:3px}
+ .grid2{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .fields{gap:3px}
+ .hole-grid{min-width:0;width:100%;grid-template-columns:20px repeat(25,minmax(0,1fr));border-top:1px solid #111;border-left:1px solid #111}
+ .corner,.colhead,.rowhead,.hole{min-height:0;height:25px;border-right:1px solid #222!important;border-bottom:1px solid #222!important}
+ .colhead{height:17px;font-size:8px}
+ .corner,.rowhead{font-size:8px}
+ .hole{border:1px solid #222!important;background-color:var(--hole-color,#fff)!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .hole .ob{font-size:8px;line-height:1;font-weight:800;width:43%;height:48%;clip-path:none}
+ .hole .extra{font-size:8px;width:43%;height:48%}
+ .hole .depth{font-size:10pt;line-height:1;font-weight:800;width:96%;height:70%;clip-path:none}
+ .hole small{display:none}
+ .metrics{font-size:10px;gap:12px;margin-top:3px!important}
+ h2{font-size:11px;margin:0 0 2px}
+ h3{font-size:9px;margin:0 0 2px}
+ label{font-size:8px}
+ input{border:0;padding:2px 0;margin:0}
+ .comments{border:1px solid #555!important;min-height:28px;height:28px;resize:none;padding:3px;font-size:9px}
+ .hint{font-size:8px}
+ .grid-wrap{overflow:visible;padding:0}
+ .hole-notes-panel{break-inside:auto!important;page-break-inside:auto!important}
+ .hole-grid{width:98%!important}
+ .hole-notes-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7pt;line-height:1.15}
+ .hole-notes-table th,.hole-notes-table td{border:1px solid #555;padding:2px 3px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+ .hole-notes-table th{background:#eee}
+ .hole-notes-table .hole-col{width:10%}.hole-notes-table .status-col{width:18%}
+ .hole-notes-table tr{break-inside:avoid;page-break-inside:avoid}
+ .status{display:none}
+}
+
+/* Welcome and help dialog */
+.help-overlay{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:20000;display:flex;align-items:center;justify-content:center;padding:14px}
+.help-overlay[hidden]{display:none!important}
+.help-dialog{background:#fff;color:#171717;border-radius:13px;width:min(100%,620px);max-height:90dvh;display:flex;flex-direction:column;box-shadow:0 15px 55px #0006;overflow:hidden}
+.help-heading{background:#171717;color:white;padding:16px 20px;border-bottom:4px solid #c62828}
+.help-heading h2{font-size:20px;margin:0 0 4px}.help-heading p{font-size:13px;margin:0;color:#ddd}
+.help-content{overflow-y:auto;padding:16px 20px;line-height:1.5;font-size:14px}
+.help-content h3{font-size:15px;margin:14px 0 4px}.help-content p{margin:4px 0 9px}
+.help-actions{border-top:1px solid #ddd;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.help-actions label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:400}.help-actions input{width:auto;margin:0}
+@media print{.help-overlay{display:none!important}}
+
+/* Illustrated Report Center landing page */
+[hidden]{display:none!important}
+body.report-home{background:radial-gradient(ellipse at 50% -15%,#4c1115 0%,#1c1d21 46%,#101115 100%);min-height:100vh;color:#fff}
+body.report-home>header{display:none!important}
+#landingPage{max-width:1220px;margin:0 auto;padding:24px 16px 42px}
+.report-center-art{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:19px;box-shadow:0 0 0 2px #c72a2f,0 20px 55px #0009}
+.report-center-art img{display:block;width:100%;height:100%;object-fit:fill}
+.report-center-hit{position:absolute;display:block;background:transparent;border:0;border-radius:12px;cursor:pointer;padding:0;z-index:2}
+.report-center-hit:focus-visible{outline:4px solid #facc15;outline-offset:-4px;background:#ffffff24}
+.report-center-hit:hover{background:#ffffff18}
+#openDrillLog{left:2.5%;top:46%;width:46.8%;height:24%}
+#timeLogPlaceholder{left:50.5%;top:46%;width:46.8%;height:24%}
+#vehiclePlaceholder{left:2.5%;top:70%;width:46.8%;height:26%}
+#sitePlaceholder{left:50.5%;top:70%;width:46.8%;height:26%}
+#backToHome{white-space:nowrap}
+.landing-kicker{text-align:center;font-weight:900;letter-spacing:3px;color:#f2bd3c;font-size:12px;margin:0 0 14px;text-transform:uppercase}
+.landing-footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;margin:22px 0 0}
+.landing-footer button{background:#bb2027!important;color:#fff!important;border:2px solid #ff6262!important;border-radius:10px;font-size:16px;font-weight:800;padding:13px 22px;box-shadow:0 6px 20px #0007}
+.landing-footer button:hover{background:#d52c32!important}
+.landing-note{color:#c9cbd1;font-size:13px;line-height:1.5;text-align:center}
+.landing-bottom{border-top:1px solid #ffffff2c;margin:24px auto 0;padding-top:18px;text-align:center;color:#a9abb2;font-size:12px;letter-spacing:.3px}
+.landing-bottom strong{color:#f2bd3c}
+
+@media(max-width:650px){#landingPage{padding:14px 8px 24px}.report-center-art{border-radius:9px}.landing-kicker{font-size:10px;letter-spacing:1.5px;margin-bottom:12px}.landing-footer{margin:19px 0 0;gap:12px}.landing-footer button{width:100%;max-width:300px}.landing-note{width:100%;font-size:12px}.landing-bottom{margin-top:20px}}
+@media print{#landingPage{display:none!important}}
+
+/* Drill Log printable header: matches the established Time Log branding. */
+#printPages .drill-print-brand{display:none}
+@media print{
+ #printPages .drill-print-brand{display:flex!important;align-items:center;gap:9px;border-bottom:2px solid #b3272d;padding:0 0 5px;margin:0 0 7px;break-after:avoid;page-break-after:avoid}
+ #printPages .drill-print-logo{display:block;width:0.94in;height:0.42in;object-fit:contain;object-position:left center;flex:none}
+ #printPages .drill-print-company{display:flex;flex-direction:column;gap:1px;font:7.5pt Arial,sans-serif;color:#202020;white-space:nowrap}
+ #printPages .drill-print-company strong{font-size:9pt}
+ #printPages .drill-print-title{font:bold 12pt Arial,sans-serif;margin-left:auto;text-align:right;color:#171717}
+}
+
+/* Blasting uses the same illustrated module cards as Drilling. */
+#blastingPage .ae-blasting-module-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px;background:#f7f7f7;border-radius:14px;margin:0 auto 24px;max-width:1000px}
+#blastingPage .ae-blasting-module-list .ae-module-card{position:relative!important;inset:auto!important;float:none!important;transform:none!important;display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;background:#0b0b0b!important;border:4px solid #d71919!important;border-radius:20px!important;overflow:hidden!important;line-height:0!important;box-shadow:0 6px 15px #0002!important}
+#blastingPage .ae-blasting-module-list .ae-module-banner{display:block;width:100%;height:auto;object-fit:contain}
+/* Truck artwork already includes its red frame; do not draw a second frame around it. */
+#blastingPage .ae-blasting-module-list #blastingVehicle{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#blastingPage .ae-blasting-module-list #blastingVehicle .ae-module-banner{border:0!important}
+@media(max-width:480px){#blastingPage .ae-blasting-module-list{gap:12px;padding:10px}#blastingPage .ae-blasting-module-list .ae-module-card{border-width:3px!important;border-radius:16px!important}}
+
+
+.hole-detail-btn{position:absolute;z-index:4;left:2px;bottom:2px;top:auto;transform:none;width:14px;height:14px;min-height:0;padding:0;border:1px solid #555;border-radius:50%;background:#fff;color:#222;font-size:8px;font-weight:900;line-height:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px #fff}
+.hole-detail-btn.has-details{background:#b3272d;border-color:#8e1e23;color:#fff}
+.hole-detail-btn.has-details.wet{background:#1976d2;border-color:#0d47a1;color:#fff}
+.hole-print-detail{position:absolute;z-index:4;left:1px;bottom:1px;top:auto;transform:none;width:10px;height:10px;border:1px solid #8e1e23;border-radius:50%;background:#b3272d;color:#fff;font:900 6px/8px Arial,sans-serif;text-align:center;display:flex;align-items:center;justify-content:center}
+.hole-print-detail.wet{background:#1976d2;border-color:#0d47a1}
+.hole-detail-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.notes-appendix-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.notes-appendix-toggle input{width:auto;margin:0}
+.hole-details-dialog{width:min(100%,560px)}
+.hole-details-dialog label{font-size:14px;margin-bottom:12px}
+.hole-details-dialog select,.hole-details-dialog textarea{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #aab3bb;border-radius:8px;font:inherit}
+.hole-details-dialog textarea{resize:vertical;min-height:120px;line-height:1.45}
+.hole-geology-label{margin-top:14px}
+.hole-details-dialog .help-actions{justify-content:flex-end}
+.hole-notes-table{width:100%;border-collapse:collapse;font:10pt Arial,sans-serif;margin-top:8px}
+.hole-notes-table th,.hole-notes-table td{border:1px solid #555;padding:6px;text-align:left;vertical-align:top;white-space:pre-wrap}
+.hole-notes-table th{background:#eee}
+.hole-notes-table .page-col{width:12%}.hole-notes-table .hole-col{width:12%}.hole-notes-table .status-col{width:22%}
+.hole-notes-table tr{break-inside:avoid;page-break-inside:avoid}
+.hole-notes-title{font:bold 12pt Arial,sans-serif;margin:0 0 3px}
+@media print{.hole-detail-btn{display:none!important}.hole-print-detail{display:flex!important;width:10px;height:10px;line-height:8px;font-size:6px}.hole-notes-table{font:7pt Arial,sans-serif;line-height:1.15}.hole-notes-table th,.hole-notes-table td{padding:2px 3px}}
+
+
+#roleSelectionPage[hidden],#blastingPage[hidden],#timeLogPage[hidden],#landingPage[hidden]{display:none!important}
+.ae-role-page{min-height:90vh;padding:34px 15px;background:radial-gradient(circle at 50% 0%,#3e3e3e,#141414 72%);color:white;text-align:center}
+.ae-role-shell{max-width:960px;margin:auto}.ae-role-brand{font-size:clamp(32px,7vw,68px);font-style:italic;font-weight:1000;letter-spacing:-2px;text-shadow:3px 4px #9d0808}.ae-role-brand em{color:#ef2b2b;font-style:italic}.ae-role-sub{color:#d3d3d3;font-weight:700;letter-spacing:2px;margin:5px auto 28px}.ae-role-page h1{color:white;font-size:clamp(24px,5vw,38px);margin:30px 0 24px}.ae-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.ae-role-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:250px;border:4px solid #e72b2b!important;border-radius:20px;background:linear-gradient(150deg,#333,#080808)!important;color:white!important;box-shadow:0 8px 20px #0008;padding:25px!important;cursor:pointer}.ae-role-choice strong{font-size:clamp(24px,4vw,42px);font-weight:950}.ae-role-choice small{font-size:14px;max-width:300px;color:#dedede}.ae-role-emoji{font-size:66px;color:#f5d600}.ae-install-btn{margin:30px auto 0;background:#c42121!important;color:white!important;padding:12px 24px!important;border-radius:8px!important}.ae-nav-top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 18px;background:#191919;color:white;font-weight:850;border-bottom:5px solid #d40000}.ae-nav-top button{background:#c72020!important;color:white!important;border:0!important;border-radius:8px;padding:10px 16px!important}.ae-panel{max-width:1040px;margin:15px auto;background:#fff;border:5px solid #d71919;border-radius:20px;overflow:hidden;box-shadow:0 5px 20px #0002}.ae-banner{display:block;width:100%;height:auto}.ae-cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:13px;background:#f9f9f9}.ae-module-card{position:relative;display:flex;align-items:center;justify-content:center;gap:15px;min-height:130px;padding:12px!important;background:linear-gradient(135deg,#171717,#303030)!important;color:#fff!important;border:4px solid #df1010!important;border-radius:15px!important;font-size:clamp(16px,2.4vw,27px)!important;font-weight:950!important;font-style:italic;text-align:center;text-shadow:1px 2px #000;cursor:pointer}.ae-card-symbol{font-size:60px;line-height:1;color:white;flex-shrink:0}.ae-drill-thumb{height:105px;width:95px;object-fit:cover;object-position:center;mix-blend-mode:screen;flex-shrink:0}.ae-module-card:hover,.ae-role-choice:hover{filter:brightness(1.13)}@media(max-width:580px){.ae-role-grid{grid-template-columns:1fr}.ae-role-choice{min-height:170px}.ae-cardgrid{gap:8px;padding:8px}.ae-module-card{min-height:115px;flex-direction:column;gap:3px;font-size:14px!important}.ae-card-symbol{font-size:43px}.ae-drill-thumb{height:62px;width:80px}.ae-nav-top{font-size:12px}}
+@media print{#roleSelectionPage,#blastingPage,.ae-nav-top{display:none!important}}
+
+/* Stable responsive navigation: overrides legacy image-overlay landing rules */
+#roleSelectionPage{display:block;min-height:100dvh;padding:18px 12px 30px;box-sizing:border-box}
+#roleSelectionPage[hidden]{display:none!important}
+#roleSelectionPage .ae-role-shell{max-width:900px;margin:0 auto}
+#roleSelectionPage .ae-opening-banner{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;border:3px solid #d71919;border-radius:15px;background:#fff;margin:0 auto 14px}
+#roleSelectionPage .ae-role-sub{margin:6px auto 12px}
+#roleSelectionPage h1{margin:15px auto 20px}
+#roleSelectionPage .ae-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#roleSelectionPage .ae-role-choice{min-width:0;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:16px;background:linear-gradient(150deg,#333,#171717);border:4px solid #e02020;border-radius:18px;color:#fff}
+#roleSelectionPage .ae-role-art{display:block;width:150px;height:105px;object-fit:contain}
+#roleSelectionPage .ae-blast-art{font-size:84px;line-height:105px;text-align:center}
+#roleSelectionPage .ae-role-choice strong{font-size:clamp(22px,4vw,36px)}
+#roleSelectionPage .ae-role-choice small{font-size:clamp(12px,2vw,17px);line-height:1.4}
+#landingPage{position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:100dvh!important;overflow:visible!important;background:#171719!important;box-sizing:border-box!important;padding:0 0 30px!important}
+#landingPage[hidden]{display:none!important}
+#landingPage .ae-nav-top{position:relative!important;inset:auto!important;display:flex!important;box-sizing:border-box!important;flex-wrap:wrap!important}
+#landingPage .ae-panel{position:relative!important;inset:auto!important;width:calc(100% - 24px)!important;max-width:940px!important;height:auto!important;min-height:0!important;margin:15px auto!important;overflow:hidden!important;background:#fff!important;box-sizing:border-box!important}
+#landingPage .ae-banner{display:block!important;position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;height:auto!important;object-fit:contain!important;margin:0!important}
+#landingPage .ae-cardgrid{position:static!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;height:auto!important;min-height:0!important;padding:14px!important;box-sizing:border-box!important;background:#f7f7f7!important}
+#landingPage .ae-module-card{position:relative!important;inset:auto!important;float:none!important;transform:none!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:145px!important;margin:0!important;padding:12px 7px!important;overflow:hidden!important;font-size:clamp(13px,2.7vw,23px)!important;line-height:1.15!important}
+#landingPage .ae-module-card span{position:static!important;transform:none!important;max-width:100%!important;overflow-wrap:break-word!important}
+#landingPage .ae-drill-thumb{position:static!important;max-width:100%!important;width:75px!important;height:70px!important;object-fit:contain!important}
+#landingPage .landing-footer{position:static!important;inset:auto!important;display:flex!important;justify-content:center!important;align-items:center!important;min-height:0!important;height:auto!important;padding:12px!important;color:#ddd!important}
+#landingPage #homeHelpBtn{display:none!important}
+@media(max-width:580px){#roleSelectionPage .ae-role-grid{grid-template-columns:1fr;gap:12px}#roleSelectionPage .ae-role-choice{min-height:155px;padding:12px}#roleSelectionPage .ae-role-art{width:120px;height:70px}#roleSelectionPage .ae-blast-art{font-size:62px;line-height:70px}#roleSelectionPage .ae-opening-banner{max-height:160px}#landingPage .ae-cardgrid{gap:9px!important;padding:9px!important}#landingPage .ae-module-card{min-height:135px!important;font-size:14px!important}#landingPage .ae-card-symbol{font-size:35px!important}}
+
+
+/* Five original-style illustrated module selections; preserve existing navigation. */
+#landingPage .ae-cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;background:#f7f7f7!important}
+#landingPage .ae-module-card{min-height:0!important;aspect-ratio: 4.15 / 1!important;padding:0!important;overflow:hidden!important;border:3px solid #d71919!important;border-radius:13px!important;display:block!important;background:#171717!important}
+#landingPage .ae-module-banner{display:block!important;width:100%!important;height:100%!important;object-fit:fill!important;margin:0!important;max-width:none!important}
+#landingPage #maintenancePlaceholder{grid-column:1 / -1!important;width:100%!important;max-width:calc(50% - 5px)!important;justify-self:center!important}
+@media(max-width:480px){#landingPage .ae-cardgrid{gap:7px!important;padding:8px!important}#landingPage .ae-module-card{border-width:2px!important;border-radius:10px!important}}
+
+
+/* Original-style industrial illustration treatment for division choices only. */
+#roleSelectionPage .ae-role-grid{gap:14px!important}
+#roleSelectionPage .ae-role-choice{min-height:0!important;padding:0 0 17px!important;overflow:hidden!important;gap:9px!important;border:4px solid #d71919!important;border-radius:19px!important;background:linear-gradient(140deg,#292929,#101010)!important}
+#roleSelectionPage .ae-role-choice-art{display:block!important;position:relative;width:100%!important;height:clamp(100px,24vw,175px)!important;flex:none;background-position:center;background-size:cover;border-bottom:3px solid #e02020;box-shadow:inset 0 -10px 20px #0007}
+#roleSelectionPage .ae-role-choice-drilling{background-image:url("assets/report-art-2.jpg")}
+#roleSelectionPage .ae-role-choice-blasting{background:radial-gradient(ellipse at 50% 85%,#b82b17 0%,#3b1715 24%,#111 65%),repeating-linear-gradient(135deg,#343434 0 4px,#171717 4px 11px)!important}
+#roleSelectionPage .ae-role-choice-blasting span{font-size:clamp(65px,14vw,110px);line-height:1;display:block;filter:drop-shadow(0 0 10px #f44336);padding-top:4px}
+#roleSelectionPage .ae-role-choice strong{font-style:italic!important;font-weight:950!important;text-shadow:2px 3px 2px #000;font-size:clamp(24px,5vw,37px)!important}
+#roleSelectionPage .ae-role-choice small{padding:0 13px!important;line-height:1.35!important}
+@media(max-width:700px){#roleSelectionPage .ae-role-choice-art{height:145px!important}#roleSelectionPage .ae-role-choice{padding-bottom:18px!important}}
+
+
+/* Keep the existing division-card layout; replace only its artwork. */
+#roleSelectionPage .ae-role-choice-drilling{background-image:url("assets/report-art-3.jpg")!important;background-position:center center!important;background-size:cover!important}
+#roleSelectionPage .ae-role-choice-blasting{background-image:url("assets/report-art-4.jpg")!important;background-position:center center!important;background-size:cover!important}
+#roleSelectionPage .ae-role-choice-art{height:clamp(105px,22vw,155px)!important}
+@media(max-width:700px){#roleSelectionPage .ae-role-choice-art{height:125px!important}}
+
+
+/* Stack drilling modules like the Drilling/Blasting division choices. */
+#landingPage .ae-cardgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;padding:14px!important;background:#f7f7f7!important}
+#landingPage .ae-module-card,#landingPage #maintenancePlaceholder{grid-column:auto!important;width:100%!important;max-width:none!important;justify-self:stretch!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;padding:0!important;border:4px solid #df1717!important;border-radius:18px!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#111!important;box-shadow:0 6px 15px #0002!important}
+#landingPage .ae-module-banner{width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;display:block!important}
+@media(max-width:480px){#landingPage .ae-cardgrid{gap:12px!important;padding:12px!important}#landingPage .ae-module-card,#landingPage #maintenancePlaceholder{border-width:3px!important;border-radius:16px!important}}
+
+
+/* Rebuilt tall illustrated cards: artwork covers the whole button, without letterboxing. */
+#landingPage .ae-cardgrid{background:#f7f7f7!important;gap:14px!important;padding:14px!important}
+#landingPage .ae-module-card,#landingPage #maintenancePlaceholder{background:#0b0b0b!important;border:4px solid #d71919!important;border-radius:20px!important;padding:0!important;overflow:hidden!important;min-height:unset!important;height:auto!important;display:block!important;line-height:0!important}
+#landingPage .ae-module-banner{display:block!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:fill!important;aspect-ratio:auto!important;vertical-align:middle!important}
+@media(max-width:480px){#landingPage .ae-cardgrid{gap:12px!important;padding:10px!important}#landingPage .ae-module-card,#landingPage #maintenancePlaceholder{border-width:3px!important;border-radius:16px!important}}
+
+
+#blastingPage .ae-role-shell {max-width:1000px;margin:auto}
+#blastingPage .ae-blasting-logo {display:block;width:100%;height:auto;max-width:100%;margin:18px auto 22px;border-radius:12px}
+
+
+/* Compact Drilling Report Center menu: six module banners fit on one screen. */
+#landingPage{min-height:0!important;padding:0 0 8px!important;background:#171719!important}
+#landingPage .ae-nav-top{min-height:38px!important;padding:5px 10px!important;border-bottom-width:2px!important;gap:8px!important;font-size:12px!important}
+#landingPage .ae-nav-top button{padding:6px 9px!important;font-size:12px!important}
+#landingPage .ae-panel{width:calc(100% - 16px)!important;max-width:940px!important;margin:7px auto!important;border-width:2px!important;border-radius:12px!important}
+#landingPage .ae-banner{width:100%!important;height:auto!important;max-height:clamp(84px,18vh,160px)!important;object-fit:contain!important;margin:0 auto!important;background:#171717!important}
+#landingPage .ae-cardgrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;padding:8px!important;background:#f7f7f7!important}
+#landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder{grid-column:auto!important;justify-self:stretch!important;width:100%!important;max-width:none!important;height:clamp(56px,9vh,84px)!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;padding:3px!important;border:2px solid #d71919!important;border-radius:9px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;background:#101010!important;box-shadow:0 2px 7px #0002!important;line-height:1!important}
+#landingPage .ae-module-banner{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;vertical-align:middle!important}
+#landingPage #navigatorPlaceholder{color:#fff!important;opacity:1!important;cursor:default!important;text-align:center!important;font-style:normal!important;text-shadow:none!important;background:linear-gradient(125deg,#202124,#111)!important}
+#landingPage #navigatorPlaceholder:disabled{opacity:1!important;filter:none!important}
+#landingPage .ae-nav-placeholder-art{height:46%;display:flex;align-items:center;justify-content:center}
+#landingPage .ae-nav-placeholder-art svg{height:100%;max-width:100%;fill:none;stroke:#ed3035;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#landingPage .ae-nav-placeholder-copy{display:flex;flex-direction:column;gap:2px;align-items:center;line-height:1.05}
+#landingPage .ae-nav-placeholder-copy strong{font-size:clamp(9px,1.15vw,13px);font-weight:900;letter-spacing:.045em}
+#landingPage .ae-nav-placeholder-copy small{font-size:8px;font-weight:800;letter-spacing:.11em;color:#ff7777}
+#landingPage .landing-footer{min-height:0!important;height:auto!important;margin:3px auto 0!important;padding:0 8px!important;font-size:10px!important}
+@media(max-width:760px){#landingPage .ae-cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:7px!important}#landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder{height:clamp(48px,7.5vh,64px)!important;border-radius:7px!important}#landingPage .ae-banner{max-height:clamp(78px,16vh,126px)!important}#landingPage .ae-nav-placeholder-copy strong{font-size:10px}}
+@media(max-height:650px) and (max-width:760px){#landingPage .ae-banner{max-height:82px!important}#landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder{height:46px!important}#landingPage .ae-cardgrid{gap:4px!important;padding:5px!important}}
+
