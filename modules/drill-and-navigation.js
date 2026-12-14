@@ -37,10 +37,129 @@ function effectiveColor(h){
  matched.sort((a,b)=>Number(b.value)-Number(a.value));
  return matched[0]?.color||'#fff';
 }
-function applyHoleColor(wrap,h){const color=effectiveColor(h);wrap.style.setProperty('--hole-color',color);wrap.style.backgroundColor=color;}
+function applyHoleColor(wrap,h){const color=effectiveColor(h);wrap.style.setProperty('--hole-color',color);wrap.style.backgroundColor=color;paintReportPattern(wrap,h);}
 function refreshHoleColors(){document.querySelectorAll('#holeGrid .hole').forEach(wrap=>{const id=wrap.dataset.cell;applyHoleColor(wrap,report.pages[pageIndex]?.holes?.[id]||{})});}
 function syncThresholdControls(){for(const [name] of thresholdColors)document.getElementById('threshold'+name[0].toUpperCase()+name.slice(1)).value=report.thresholds?.[name]??'';}
 for(const [name] of thresholdColors){document.getElementById('threshold'+name[0].toUpperCase()+name.slice(1)).addEventListener('input',e=>{report.thresholds ||= {};if(e.target.value==='')delete report.thresholds[name];else report.thresholds[name]=e.target.value;refreshHoleColors();markDirty()});}
+
+ // Report-only grouping: IDs are stored on existing hole records, never on a separate grid.
+ const MAX_REPORT_PATTERNS=3; // Increase to 4 when the fourth group is released.
+ const REPORT_PATTERN_STYLES=['','2px solid #9333ea','2px dashed #0891b2','2px dotted #b45309'];
+ let patternAssignmentMode=0;
+ function extraReportPatterns(){return Array.isArray(report.extraPatterns)?report.extraPatterns.slice(0,MAX_REPORT_PATTERNS-1):[]}
+ function reportPatternId(h){const n=Number(h.patternGroup);return Number.isInteger(n)&&n>=2&&n<=extraReportPatterns().length+1?n:1}
+ function reportPatternEntries(){return (report.pages||[{holes:report.holes||{}}]).flatMap(p=>Object.values(p.holes||{}))}
+ function reportPatternSettings(){
+  const f=k=>$('[data-field="'+k+'"]')?.value||'';
+  return [{pattern:f('pattern'),material:f('materialType')==='Custom'?f('customMaterial'):f('materialType'),weight:f('materialWeight'),manual:extraReportPatterns().length?report.primaryPatternManualTonnage??'':(f('tonnageManual')==='1'?f('tonnage'):'')},...extraReportPatterns()];
+ }
+ function reportPatternTotals(entries,configs){
+  return configs.map((config,i)=>{
+   const members=entries.filter(h=>{const n=Number(h.patternGroup);return (Number.isInteger(n)&&n>=2&&n<=configs.length?n:1)===i+1});
+   const count=members.filter(h=>(h.depth!==undefined&&h.depth!=='')||(h.ob!==undefined&&h.ob!=='')).length;
+   const depths=members.filter(h=>h.depth!==undefined&&h.depth!==''&&Number.isFinite(Number(h.depth))&&Number(h.depth)>0).map(h=>Number(h.depth));
+   const footage=members.filter(h=>h.depth!==undefined&&h.depth!==''&&Number.isFinite(Number(h.depth))).reduce((a,h)=>a+Number(h.depth),0);
+   const m=String(config.pattern||'').match(/(\d+(?:\.\d+)?)\s*(?:ft|feet|['’”"])?\s*(?:x|×|\*)\s*(\d+(?:\.\d+)?)/i);
+   const weight=Number(config.weight),manual=String(config.manual??'').trim();
+   let tons=null;
+   if(manual!==''){if(Number.isFinite(Number(manual))&&Number(manual)>=0)tons=Number(manual)}
+   else if(depths.length&&m&&Number(m[1])>0&&Number(m[2])>0&&Number.isFinite(weight)&&weight>0){
+    // Same existing Drill Log material estimate, applied to the recorded group only.
+    tons=Number(m[1])*Number(m[2])*depths.reduce((a,b)=>a+b,0)/27*weight;
+   }
+   return {id:i+1,count,footage,tons,incomplete:(depths.length>0||manual!=='')&&tons===null,config};
+  });
+ }
+ function paintReportPattern(wrap,h){const id=reportPatternId(h);wrap.dataset.patternGroup=String(id);wrap.style.outline=REPORT_PATTERN_STYLES[id-1]||'';wrap.style.outlineOffset=id>1?'-2px':'';if(id>1)wrap.style.setProperty('print-color-adjust','exact')}
+ function assignReportPattern(id,group){
+  const holes=report.pages[pageIndex].holes;
+  if(group===1){if(holes[id]){delete holes[id].patternGroup;if(!Object.keys(holes[id]).length)delete holes[id]}}
+  else{holes[id] ||= {};holes[id].patternGroup=group}
+ }
+ function refreshReportPatternMarkers(){document.querySelectorAll('#holeGrid .hole').forEach(w=>paintReportPattern(w,report.pages[pageIndex].holes[w.dataset.cell]||{}))}
+ function reportPatternSummary(print=false){
+  const div=document.createElement('div');div.style.cssText=print?'display:flex;gap:5px;flex-wrap:wrap;font-size:8px;margin-top:3px;':'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;';
+  const totals=reportPatternTotals(reportPatternEntries(),reportPatternSettings());
+  totals.forEach(t=>{
+   const item=document.createElement('div');item.style.cssText='flex:1 1 100px;padding:3px 5px;border:1px solid #999;border-radius:3px;';
+   if(t.id>1)item.style.border=REPORT_PATTERN_STYLES[t.id-1];
+   const name=document.createElement('strong');name.textContent='P'+t.id+' · '+(t.config.pattern||'Pattern not set');
+   const desc=document.createElement('div');desc.textContent=[t.config.material||'',t.config.weight?String(t.config.weight)+' t/yd³':''].filter(Boolean).join(' · ');
+   const totalsLine=document.createElement('div');totalsLine.textContent=t.count+' holes · '+fmt(t.footage)+' ft · '+(t.incomplete?'Tonnage pending':t.tons===null?'—':fmt(t.tons)+' tons'+(String(t.config.manual??'').trim()?' (manual)':''));
+   item.append(name,desc,totalsLine);div.append(item);
+  });return div;
+ }
+ function refreshReportPatternSummary(){
+  const host=document.getElementById('reportPatternSummary');if(host){host.replaceChildren();if(extraReportPatterns().length)host.append(reportPatternSummary());}
+ }
+ function renderReportPatternControls(){
+  const grid=$('#holeGrid'),tonnage=$('[data-field="tonnage"]');if(!grid)return;
+  let host=document.getElementById('reportPatternControls');
+  if(!host){host=document.createElement('div');host.id='reportPatternControls';host.className='no-print';host.style.cssText='border:1px solid #aaa;border-radius:6px;padding:8px;margin:6px 0;';grid.parentElement.before(host)}
+  host.replaceChildren();
+  const extras=extraReportPatterns();tonnage.readOnly=extras.length>0;
+  const buttons=document.createElement('div');buttons.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center;';
+  const makeButton=(label,action)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.addEventListener('click',action);return b};
+  if(extras.length<MAX_REPORT_PATTERNS-1)buttons.append(makeButton('Add Pattern '+(extras.length+2),()=>{
+   if(!extras.length&&$('[data-field="tonnageManual"]').value==='1'){
+    if(!confirm('Keep the existing manual tonnage as the Pattern 1 override? Review it after assigning holes.'))return;
+    report.primaryPatternManualTonnage=tonnage.value;
+   }
+   const primary=reportPatternSettings()[0];
+   report.extraPatterns=[...extras,{pattern:'',material:primary.material,weight:primary.weight,manual:''}];
+   $('[data-field="tonnageManual"]').value='0';markDirty();renderReportPatternControls();updateMetrics();
+  }));
+  if(extras.length){
+   const hint=document.createElement('div');hint.textContent=patternAssignmentMode?'Assignment mode: tap individual squares or row letters (recorded holes only). Select P1 to reset.':'Select a pattern, then tap squares or row letters. Press Done to enter depths.';
+   hint.style.cssText='margin:6px 0;font-size:12px;';
+   for(let id=1;id<=extras.length+1;id++){
+    const b=makeButton('Pattern '+id,()=>{patternAssignmentMode=id;document.activeElement?.blur();renderReportPatternControls()});
+    if(id>1)b.style.border=REPORT_PATTERN_STYLES[id-1];b.setAttribute('aria-pressed',String(patternAssignmentMode===id));if(patternAssignmentMode===id)b.style.boxShadow='0 0 0 2px #111';buttons.append(b);
+   }
+   if(patternAssignmentMode)buttons.append(makeButton('Done',()=>{patternAssignmentMode=0;renderReportPatternControls()}));
+   buttons.append(makeButton('Remove last pattern',()=>{
+    const last=extras.length+1;
+    if(reportPatternEntries().some(h=>Number(h.patternGroup)===last)){alert('Reassign the holes in Pattern '+last+' before removing it.');return}
+    if(!confirm('Remove Pattern '+last+' and its settings?'))return;
+    report.extraPatterns=extras.slice(0,-1);patternAssignmentMode=0;
+    if(!report.extraPatterns.length){
+     const saved=String(report.primaryPatternManualTonnage??'');tonnage.value=saved;
+     $('[data-field="tonnageManual"]').value=saved.trim()?'1':'0';delete report.primaryPatternManualTonnage;delete report.extraPatterns;
+    }
+    renderReportPatternControls();markDirty();updateMetrics();
+   }));
+   host.append(buttons,hint);
+   const form=document.createElement('div');form.style.cssText='display:flex;flex-wrap:wrap;gap:8px;';
+   const inputFor=(parent,label,value,change,type='text')=>{
+    const wrap=document.createElement('label');wrap.style.cssText='display:block;flex:1 1 95px;min-width:80px;font-size:12px;';
+    wrap.textContent=label;const input=document.createElement('input');input.type=type;input.value=value??'';input.style.cssText='width:100%;box-sizing:border-box;';if(type==='number'){input.min='0';input.step='any';input.inputMode='decimal'}
+    input.addEventListener('input',()=>{change(input.value);markDirty();updateMetrics()});wrap.append(input);parent.append(wrap);return input;
+   };
+   inputFor(form,'P1 manual tons (optional)',report.primaryPatternManualTonnage??'',value=>{report.primaryPatternManualTonnage=value},'number');
+   extras.forEach((config,index)=>{
+    const group=document.createElement('fieldset');group.style.cssText='display:flex;flex:1 1 260px;gap:5px;flex-wrap:wrap;border:1px solid #999;border-radius:4px;padding:5px;min-width:0;';
+    const legend=document.createElement('legend');legend.textContent='Pattern '+(index+2);group.append(legend);
+    inputFor(group,'Pattern (ft)',config.pattern,value=>{config.pattern=value});
+    inputFor(group,'Material',config.material,value=>{config.material=value});
+    inputFor(group,'Tons / yd³',config.weight,value=>{config.weight=value},'number');
+    inputFor(group,'Manual tons (optional)',config.manual,value=>{config.manual=value},'number');
+    form.append(group);
+   });
+   const summary=document.createElement('div');summary.id='reportPatternSummary';host.append(form,summary);refreshReportPatternSummary();
+  }else host.append(buttons);
+  if(!grid.dataset.patternEvents){
+   grid.dataset.patternEvents='1';
+   grid.addEventListener('pointerdown',event=>{if(patternAssignmentMode&&event.target.closest('.hole,.rowhead'))event.preventDefault()},true);
+   grid.addEventListener('click',event=>{
+    if(!patternAssignmentMode)return;
+    const square=event.target.closest('.hole'),row=event.target.closest('.rowhead');
+    if(!square&&!row)return;event.preventDefault();event.stopImmediatePropagation();
+    if(square)assignReportPattern(square.dataset.cell,patternAssignmentMode);
+    else{const prefix=row.textContent.trim()+'-';for(const id of Object.keys(report.pages[pageIndex].holes))if(id.startsWith(prefix))assignReportPattern(id,patternAssignmentMode)}
+    refreshReportPatternMarkers();report.completed=false;markDirty();updateMetrics();
+   },true);
+  }
+ }
 
 function buildGrid(){
  const grid=$('#holeGrid');grid.innerHTML='';
@@ -73,6 +192,7 @@ function buildGrid(){
  updatePageSelector();
  syncThresholdControls();
  loadPageComments();
+ renderReportPatternControls();
 }
 function updatePageSelector(){
  const select=$('#pageSelect');if(!select)return;
@@ -117,6 +237,7 @@ function syncPageComments(){
 }
 function fieldData(){let o={};fields.forEach(f=>o[f.dataset.field]=f.value);return o}
 function fillFields(data){
+ patternAssignmentMode=0;
  fields.forEach(f=>f.value=f.dataset.field==='comments'?'':(data?.[f.dataset.field]??''));
  // Older saved reports predate the tonnage override flag. Preserve any saved
  // tonnage as a manual value so reopening the report cannot silently replace it.
@@ -165,18 +286,11 @@ function updateMetrics(){
 function updateTonnage(){
  const tonnage=$('[data-field="tonnage"]');
  const manual=$('[data-field="tonnageManual"]');
- if(manual?.value==='1')return;
- const weight=Number($('[data-field="materialWeight"]').value);
- if(!Number.isFinite(weight)||weight<=0){tonnage.value='';return}
- const pattern=$('[data-field="pattern"]').value||'';
- // Accept common entries such as 12x14, 12 x 14, 12' x 14', or 12 ft x 14 ft.
- const match=pattern.match(/(\d+(?:\.\d+)?)\s*(?:ft|feet|['’”"])?\s*(?:x|×|\*)\s*(\d+(?:\.\d+)?)/i);
- const drilled=(report.pages||[{holes:report.holes||{}}]).flatMap(p=>Object.values(p.holes||{})).filter(h=>h.depth!==undefined&&h.depth!==''&&Number(h.depth)>0);
- if(!match||!drilled.length){tonnage.value='';return}
- const totalDrilledDepth=drilled.reduce((sum,h)=>sum+Number(h.depth),0);
- // In-place volume = burden × spacing × the sum of drilled hole depths.
- const volumeYd3=(Number(match[1])*Number(match[2])*totalDrilledDepth)/27;
- tonnage.value=volumeYd3>0?fmt(volumeYd3*weight):'';
+ if(!extraReportPatterns().length&&manual?.value==='1')return;
+ const groups=reportPatternTotals(reportPatternEntries(),reportPatternSettings());
+ const available=groups.filter(g=>g.tons!==null);
+ tonnage.value=groups.some(g=>g.incomplete)||!available.length?'':fmt(available.reduce((a,g)=>a+g.tons,0));
+ refreshReportPatternSummary();
 }
 function fmt(n){return Number(n.toFixed(1)).toString()}
 function newReport(){
@@ -237,7 +351,7 @@ function renderPrintPages(){
   const obVals=all.filter(h=>h.ob!==undefined&&h.ob!=='').map(h=>Number(h.ob));
   const total=depthVals.reduce((a,b)=>a+b,0);const range=obVals.length?`${Math.min(...obVals)}–${Math.max(...obVals)} ft`:'—';
   metrics.innerHTML=`<div>Holes: <span>${all.filter(h=>(h.depth!==undefined&&h.depth!=='')||(h.ob!==undefined&&h.ob!=='')).length}</span></div><div>Depth drilled (all pages): <span>${fmt(total)}</span> ft</div><div>Overburden: <span>${range}</span></div><div>Total footage: <span>${fmt(total)}</span> ft</div>`;
-  pattern.append(metrics);
+  pattern.append(metrics);if(extraReportPatterns().length)pattern.append(reportPatternSummary(true));
   main.append(heading,info,pageNo,pattern);
   if((page.comments||'').trim()) {const c=document.createElement('section');c.className='panel';const h=document.createElement('h2');h.textContent='COMMENTS';const t=document.createElement('div');t.style.cssText='white-space:pre-wrap;border:1px solid #555;padding:5px;min-height:28px;font-size:9px';t.textContent=page.comments;c.append(h,t);main.append(c)}
   const pageHoleNotes=Object.entries(page.holes||{}).filter(([,h])=>holeHasDetails(h)).sort(([a],[b])=>{const [ar,ac]=a.split('-'),[br,bc]=b.split('-');return rows.indexOf(ar)-rows.indexOf(br)||Number(ac)-Number(bc)});
