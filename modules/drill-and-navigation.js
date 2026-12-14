@@ -184,7 +184,7 @@ function newReport(){
  let layout='straight';createdAt=new Date().toISOString();
  clearActiveDraft();currentId=null;pageIndex=0;report={layout,pages:[{holes:{},comments:''}],holes:{},completed:false};fillFields(newFields());$('#layoutSelect').value=layout;$('#reportTitle').textContent='New Drilling & Shot Report';$('#saveStatus').textContent='Not saved';buildGrid();updateMetrics();dirty=false;
 }
-async function saveWithFinalization(asNew=false){const yes=await window.aeConfirmFinalizeEmail();if(yes)complete();else report.completed=false;Object.assign(report,window.aeReportFinalization(yes));save(asNew);$('#saveStatus').textContent=yes?'Finalized locally — email disabled during testing':'Saved as draft';}
+async function saveWithFinalization(asNew=false){const yes=await window.aeConfirmFinalizeEmail();if(yes)complete();else report.completed=false;Object.assign(report,window.aeReportFinalization(yes));save(asNew);$('#saveStatus').textContent=yes?'Finalized locally — test sync pending':'Saved as draft';if(yes){const data=getStore()[currentId];await window.aeQueueFinalReport('drill_log',data.id,label(data),{format:'applied-energies-editable-report',version:1,data},data.report.finalizedAt);}}
 function save(asNew=false){
  let store=getStore();if(asNew){createdAt=new Date().toISOString();currentId=null;}if(!currentId)currentId='r'+Date.now();
  syncPageComments();let savedReport=JSON.parse(JSON.stringify(report));delete savedReport.holes;savedReport.pages ||= [{holes:{}}];let data={id:currentId,createdAt,updated:new Date().toISOString(),fields:fieldData(),report:savedReport};
