@@ -1,4 +1,4 @@
-/* Shared explicit finalization confirmation. Development only; no mail requests are dispatched. */
+/* Shared explicit finalization confirmation and durable test-only submission queue. */
 (function(){
 'use strict';
 let pending=null;
@@ -32,11 +32,31 @@ function currentUser(){try{return JSON.parse(localStorage.getItem(sessionKey)||'
 function db(){return dbPromise||=(new Promise((resolve,reject)=>{const r=indexedDB.open('ae-finalization-queue',1);r.onupgradeneeded=()=>r.result.createObjectStore('pending',{keyPath:'key'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);}));}
 async function transaction(mode,fn){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction('pending',mode),q=fn(t.objectStore('pending'));t.oncomplete=()=>resolve(q?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
 async function client(){return clientPromise||=(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/+esm').then(({createClient})=>createClient(endpoint,publicKey,{auth:{storageKey:sessionKey,persistSession:true,autoRefreshToken:true}})).catch(e=>{clientPromise=null;throw e;}));}
-let message,refreshButton;
-function showMessage(t){if(!message){message=document.createElement('div');message.setAttribute('role','status');message.style.cssText='padding:10px;font:13px system-ui;text-align:center;overflow-wrap:anywhere';refreshButton=document.createElement('button');refreshButton.type='button';refreshButton.textContent='Retry report sync';refreshButton.style.cssText='margin:6px;padding:6px 12px';refreshButton.onclick=()=>flush();message.append(refreshButton);document.body.append(message);}let text=message.querySelector('span');if(!text){text=document.createElement('span');message.prepend(text);}text.textContent=t;}
+let message,refreshButton,forwardStatus=false;
+function showMessage(t){if(!message){message=document.createElement('div');message.setAttribute('role','status');message.style.cssText='padding:10px;font:13px system-ui;text-align:center;overflow-wrap:anywhere';refreshButton=document.createElement('button');refreshButton.type='button';refreshButton.textContent='Retry report sync';refreshButton.style.cssText='margin:6px;padding:6px 12px';refreshButton.onclick=()=>flush();message.append(refreshButton);document.body.append(message);}let text=message.querySelector('span');if(!text){text=document.createElement('span');message.prepend(text);}text.textContent=t;if(forwardStatus&&window.parent!==window){try{window.parent.aeShowSubmissionStatus?.(t);}catch{}}}
+window.aeShowSubmissionStatus=showMessage;
+const returnButtons={drill_log:'backToHome',time_log:'timeBackHome',vehicle_inspection:'vehicleBackHome',site_condition:'siteBackHome',maintenance_repairs:'maintenanceBackHome'};
+function closeSubmittedReport(module,localId){
+ const host=window.parent,embedded=host!==window;
+ try{
+  if(embedded&&(!window.frameElement||window.frameElement.closest('[hidden]')))return;
+  const back=host.document.getElementById(returnButtons[module]);
+  if(back&&back.closest('[hidden]'))return;
+  if(module==='drill_log'){window.newReport?.();}
+  if(module==='site_condition'){
+   window.openRecord?.(localId,true);window.showHistory?.();
+   try{const key='aeAutoDraft:embeddedSiteHtml',draft=JSON.parse(localStorage.getItem(key)||'null');if(draft?.currentId===localId)localStorage.removeItem(key);}catch{}
+  }
+  if(module==='maintenance_repairs'){window.newRecord?.();}
+  if(module==='time_log'){window.switchTab?.('jobs');}
+  // Vehicle inspection already clears the completed form and opens history.
+  if(back){back.click();host.scrollTo(0,0);}
+  if(embedded&&back){forwardStatus=true;host.aeShowSubmissionStatus?.(message?.querySelector('span')?.textContent||'Finalized report queued for submission.');}
+ }catch(e){console.warn('Report saved; automatic return unavailable',e);}
+}
 function notify(key,status){window.dispatchEvent(new CustomEvent('ae-report-sync',{detail:{key,status}}));}
 async function flush(){if(running)return;const uid=currentUser();if(!uid)return;running=true;try{const rows=(await transaction('readonly',s=>s.getAll())).filter(r=>r.ownerId===uid).sort((a,b)=>a.finalizedAt.localeCompare(b.finalizedAt));if(!rows.length)return;if(!navigator.onLine){showMessage(rows.length+' finalized report(s) saved locally — waiting for internet.');return;}const c=await client();const {data:{session}}=await c.auth.getSession();if(session?.user?.id!==uid){showMessage('Sign in to synchronize your finalized reports.');return;}for(const item of rows){if(currentUser()!==uid)break;try{const response=await fetch(endpoint+'/functions/v1/report-finalize-dev',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify(item)});const result=await response.json();if(!response.ok||!['accepted','superseded'].includes(result.status))throw Error(result.error||result.message||'Sync failed ('+response.status+')');await transaction('readwrite',s=>s.delete(item.key));showMessage(result.status==='accepted'?'Cloud saved · test email accepted by provider.':'Older revision superseded by a newer report.');notify(item.key,result.status);}catch(e){showMessage('Report retained for retry: '+e.message);notify(item.key,'pending');break;}}}catch(e){showMessage('Report sync unavailable: '+e.message);}finally{running=false;}}
-window.aeQueueFinalReport=async function(module,localId,title,payload,finalizedAt){const ownerId=currentUser();if(!ownerId){alert('Report saved locally, but no account session is available for synchronization. Sign in and finalize again.');return false;}try{const key=ownerId+'|'+module+'|'+localId+'|'+finalizedAt;await transaction('readwrite',s=>s.put({key,ownerId,module,localId:String(localId),title,payload:structuredClone(payload),finalizedAt,emailRequested:true}));showMessage('Finalized report queued for cloud storage and test email.');void flush();return true;}catch(e){alert('Local report saved, but the synchronization queue could not be written. Finalize again when storage is available.');return false;}};
+window.aeQueueFinalReport=async function(module,localId,title,payload,finalizedAt){const ownerId=currentUser();if(!ownerId){alert('Report saved locally, but no account session is available for synchronization. Sign in and finalize again.');return false;}try{const key=ownerId+'|'+module+'|'+localId+'|'+finalizedAt;await transaction('readwrite',s=>s.put({key,ownerId,module,localId:String(localId),title,payload:structuredClone(payload),finalizedAt,emailRequested:true}));showMessage('Finalized report queued for cloud storage and test email.');setTimeout(()=>closeSubmittedReport(module,String(localId)),0);void flush();return true;}catch(e){alert('Local report saved, but the synchronization queue could not be written. Finalize again when storage is available.');return false;}};
 window.addEventListener('online',()=>flush());window.addEventListener('storage',e=>{if(e.key===sessionKey)void flush();});window.addEventListener('focus',()=>flush());if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>flush(),{once:true});else void flush();
 
 })();
