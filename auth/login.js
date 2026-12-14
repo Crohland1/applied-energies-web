@@ -1,11 +1,12 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/+esm';
 const client=createClient('https://jspaqbafmnmnuedrkumf.supabase.co','sb_publishable_QTpViJCcmKiorLSK37lZqQ_w-JAzj7L',{auth:{experimental:{passkey:true}}});
 const $=id=>document.getElementById(id);
-let mode='login';
+let mode='login', activeRole=null;
+const returnLibrary=new URLSearchParams(location.search).get('next')==='library';
 const redirect=location.origin+location.pathname;
 function status(s){$('status').textContent=s;}
 function render(next){mode=next;$('continueApp').hidden=true;$('continueAdmin').hidden=true;$('roleWrap').hidden=next!=='register';$('requestedRole').required=next==='register';$('showPassword').checked=false;$('password').type='password';$('passkeyLogin').hidden=next!=='login';$('passkeyEnroll').hidden=true;$('form').hidden=next==='signed';$('nameWrap').hidden=next!=='register';$('name').required=next==='register';$('emailWrap').hidden=next==='recovery';$('email').required=next!=='recovery';$('passwordWrap').hidden=next==='reset';$('password').required=next!=='reset';$('password').autocomplete=next==='login'?'current-password':'new-password';$('submit').textContent=({login:'Sign in',register:'Request Account',reset:'Send reset email',recovery:'Update password'})[next]||'Sign in';$('toggle').hidden=next==='signed'||next==='recovery';$('toggle').textContent=next==='login'?'Register employee':'Back to sign in';$('reset').hidden=next!=='login';$('logout').hidden=next!=='signed';}
-async function profile(){render('signed');const {data,error}=await client.from('employees').select('display_name,role,active').eq('id',(await client.auth.getUser()).data.user?.id).maybeSingle();if(!error&&data?.active&&sessionStorage.getItem('ae-admin-login')==='1'){sessionStorage.removeItem('ae-admin-login');if(['admin1','admin2'].includes(data.role)){location.replace('/admin/');return;}}$('continueApp').hidden=!!error||!data?.active;$('continueAdmin').hidden=!!error||!data?.active||!['admin1','admin2'].includes(data.role);$('passkeyEnroll').hidden=!!error||!data?.active;status(error?'Unable to load employee permissions.':!data||!data.active?'Email authenticated. Employee access is pending administrator approval.':'Signed in as '+data.display_name+' ('+data.role+'). Development preview only.');}
+async function profile(){render('signed');const {data,error}=await client.from('employees').select('display_name,role,active').eq('id',(await client.auth.getUser()).data.user?.id).maybeSingle();if(!error&&data?.active&&sessionStorage.getItem('ae-admin-login')==='1'){sessionStorage.removeItem('ae-admin-login');if(['admin1','admin2'].includes(data.role)){location.replace('/admin/');return;}}activeRole=!error&&data?.active?data.role:null;$('continueApp').textContent=returnLibrary&&['blaster','admin1','admin2'].includes(activeRole)?'Open Drill Log Library':'Open Report Center';$('continueApp').hidden=!!error||!data?.active;$('continueAdmin').hidden=!!error||!data?.active||!['admin1','admin2'].includes(data.role);$('passkeyEnroll').hidden=!!error||!data?.active;status(error?'Unable to load employee permissions.':!data||!data.active?'Email authenticated. Employee access is pending administrator approval.':'Signed in as '+data.display_name+' ('+data.role+'). Development preview only.');}
 $('toggle').onclick=()=>{render(mode==='login'?'register':'login');status('');};
 $('reset').onclick=()=>{render('reset');status('');};
 $('logout').onclick=async()=>{await client.auth.signOut();render('login');status('Signed out.');};
@@ -16,5 +17,5 @@ $('showPassword').onchange=()=>{$('password').type=$('showPassword').checked?'te
 $('passkeyLogin').onclick=async()=>{try{const {error}=await client.auth.signInWithPasskey();if(error)throw error;await profile();}catch(e){status(e.message||'Passkey sign-in failed.');}};
 $('passkeyEnroll').onclick=async()=>{try{const {error}=await client.auth.registerPasskey();if(error)throw error;status('Passkey registered. You can use it at your next sign-in.');}catch(e){status(e.message||'Passkey registration failed.');}};
 
-$('continueApp').onclick=()=>location.assign('/');
+$('continueApp').onclick=()=>location.assign(returnLibrary&&['blaster','admin1','admin2'].includes(activeRole)?'/auth/drill-library.html':'/');
 $('continueAdmin').onclick=()=>location.assign('/admin/');
