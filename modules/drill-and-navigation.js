@@ -184,6 +184,7 @@ function newReport(){
  let layout='straight';createdAt=new Date().toISOString();
  clearActiveDraft();currentId=null;pageIndex=0;report={layout,pages:[{holes:{},comments:''}],holes:{},completed:false};fillFields(newFields());$('#layoutSelect').value=layout;$('#reportTitle').textContent='New Drilling & Shot Report';$('#saveStatus').textContent='Not saved';buildGrid();updateMetrics();dirty=false;
 }
+async function saveWithFinalization(asNew=false){const yes=await window.aeConfirmFinalizeEmail();if(yes)complete();else report.completed=false;Object.assign(report,window.aeReportFinalization(yes));save(asNew);$('#saveStatus').textContent=yes?'Finalized locally — email disabled during testing':'Saved as draft';}
 function save(asNew=false){
  let store=getStore();if(asNew){createdAt=new Date().toISOString();currentId=null;}if(!currentId)currentId='r'+Date.now();
  syncPageComments();let savedReport=JSON.parse(JSON.stringify(report));delete savedReport.holes;savedReport.pages ||= [{holes:{}}];let data={id:currentId,createdAt,updated:new Date().toISOString(),fields:fieldData(),report:savedReport};
@@ -288,11 +289,11 @@ async function exportPDF(){
  }
 }
 $('#newBtn').onclick=newReport;
-$('#saveBtn').onclick=()=>save(false);
-$('#saveAsBtn').onclick=()=>save(true);
+$('#saveBtn').onclick=()=>saveWithFinalization(false);
+$('#saveAsBtn').onclick=()=>saveWithFinalization(true);
 $('#pdfBtn').onclick=exportPDF;$('#pdfBtn2').onclick=exportPDF;
 $('#deleteBtn').onclick=()=>{if(!currentId){alert('This document has not been saved yet.');return}if(confirm('Delete this document?')){let s=getStore();delete s[currentId];setStore(s);clearActiveDraft();currentId=null;dirty=false;newReport();renderSaved()}};
-$('#completeBtn').onclick=complete;
+$('#completeBtn').onclick=()=>saveWithFinalization(false);
 $('#addPageBtn').onclick=addPage;
 $('#deletePageBtn').onclick=()=>{
  if(pageIndex===0)return;
