@@ -51,7 +51,7 @@ for(const [name] of thresholdColors){document.getElementById('threshold'+name[0]
  function reportPatternEntries(){return (report.pages||[{holes:report.holes||{}}]).flatMap(p=>Object.values(p.holes||{}))}
  function reportPatternSettings(){
   const f=k=>$('[data-field="'+k+'"]')?.value||'';
-  return [{pattern:f('pattern'),material:f('materialType')==='Custom'?f('customMaterial'):f('materialType'),weight:f('materialWeight'),manual:extraReportPatterns().length?report.primaryPatternManualTonnage??'':(f('tonnageManual')==='1'?f('tonnage'):'')},...extraReportPatterns()];
+  return [{pattern:f('pattern'),diameter:f('diameter'),material:f('materialType')==='Custom'?f('customMaterial'):f('materialType'),weight:f('materialWeight'),manual:extraReportPatterns().length?report.primaryPatternManualTonnage??'':(f('tonnageManual')==='1'?f('tonnage'):'')},...extraReportPatterns()];
  }
  function reportPatternTotals(entries,configs){
   return configs.map((config,i)=>{
@@ -84,7 +84,7 @@ for(const [name] of thresholdColors){document.getElementById('threshold'+name[0]
    const item=document.createElement('div');item.style.cssText='flex:1 1 100px;padding:3px 5px;border:1px solid #999;border-radius:3px;';
    if(t.id>1)item.style.border=REPORT_PATTERN_STYLES[t.id-1];
    const name=document.createElement('strong');name.textContent='P'+t.id+' · '+(t.config.pattern||'Pattern not set');
-   const desc=document.createElement('div');desc.textContent=[t.config.material||'',t.config.weight?String(t.config.weight)+' t/yd³':''].filter(Boolean).join(' · ');
+   const desc=document.createElement('div');desc.textContent=[t.config.diameter?'Bit: '+String(t.config.diameter).trim():'Bit size not set',t.config.material||'',t.config.weight?String(t.config.weight)+' t/yd³':''].filter(Boolean).join(' · ');
    const totalsLine=document.createElement('div');totalsLine.textContent=t.count+' holes · '+fmt(t.footage)+' ft · '+(t.incomplete?'Tonnage pending':t.tons===null?'—':fmt(t.tons)+' tons'+(String(t.config.manual??'').trim()?' (manual)':''));
    item.append(name,desc,totalsLine);div.append(item);
   });return div;
@@ -106,7 +106,7 @@ for(const [name] of thresholdColors){document.getElementById('threshold'+name[0]
     report.primaryPatternManualTonnage=tonnage.value;
    }
    const primary=reportPatternSettings()[0];
-   report.extraPatterns=[...extras,{pattern:'',material:primary.material,weight:primary.weight,manual:''}];
+   report.extraPatterns=[...extras,{pattern:'',diameter:primary.diameter,material:primary.material,weight:primary.weight,manual:''}];
    $('[data-field="tonnageManual"]').value='0';markDirty();renderReportPatternControls();updateMetrics();
   }));
   if(extras.length){
@@ -140,6 +140,7 @@ for(const [name] of thresholdColors){document.getElementById('threshold'+name[0]
     const group=document.createElement('fieldset');group.style.cssText='display:flex;flex:1 1 260px;gap:5px;flex-wrap:wrap;border:1px solid #999;border-radius:4px;padding:5px;min-width:0;';
     const legend=document.createElement('legend');legend.textContent='Pattern '+(index+2);group.append(legend);
     inputFor(group,'Pattern (ft)',config.pattern,value=>{config.pattern=value});
+    inputFor(group,'Bit size (in)',config.diameter,value=>{config.diameter=value});
     inputFor(group,'Material',config.material,value=>{config.material=value});
     inputFor(group,'Tons / yd³',config.weight,value=>{config.weight=value},'number');
     inputFor(group,'Manual tons (optional)',config.manual,value=>{config.manual=value},'number');
@@ -437,7 +438,7 @@ fields.forEach(f=>{if(!f.readOnly)f.addEventListener('input',()=>{
  if(f.dataset.field==='tonnage') $('[data-field="tonnageManual"]').value=f.value.trim()?'1':'0';
  if(f.dataset.field==='materialType'){const custom=f.value==='Custom';$('#customMaterialWrap').classList.toggle('hidden',!custom);const defaults={'Granite':2.3,'Silica Sand':1.77,'Limestone':2.2,'Basalt':2.4};$('[data-field="materialWeight"]').value=defaults[f.value]??'';}
  markDirty();
- if(['materialType','materialWeight','pattern','customMaterial','tonnage'].includes(f.dataset.field))updateTonnage();
+ if(['materialType','materialWeight','pattern','customMaterial','tonnage','diameter'].includes(f.dataset.field))updateTonnage();
  })});
 $('[data-field="tonnage"]').addEventListener('change',()=>{if(!$('[data-field="tonnage"]').value)$('[data-field="tonnageManual"]').value='0';updateTonnage()});
 setupRecentSuggestions();
