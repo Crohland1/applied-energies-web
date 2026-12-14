@@ -1,4 +1,4 @@
-const CACHE='ae-library-shell-v1';const PAGE='/auth/drill-library.html';const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/+esm';
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll([PAGE,SDK]);await self.skipWaiting();})()));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;if(u.origin===self.location.origin&&u.pathname===PAGE||u.origin==='https://cdn.jsdelivr.net'&&u.pathname.startsWith('/npm/')){e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r;}catch(err){const r=await c.match(e.request);if(r)return r;throw err;}})());}});
+const CACHE='ae-library-shell-v2',PAGE='/auth/drill-library.html';
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.add(new Request(PAGE,{cache:'reload'}));await self.skipWaiting();})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('ae-library-shell-')&&name!==CACHE)await caches.delete(name);await self.clients.claim();})()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname!==PAGE)return;e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(e.request);if(r.ok)await c.put(PAGE,r.clone());return r;}catch(err){const r=await c.match(PAGE);if(r)return r;throw err;}})());});
