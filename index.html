@@ -293,7 +293,7 @@ body.report-home>header{display:none!important}
 @media(max-width:760px){#landingPage .ae-cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:7px!important}#landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder{height:clamp(48px,7.5vh,64px)!important;border-radius:7px!important}#landingPage .ae-banner{max-height:clamp(78px,16vh,126px)!important}#landingPage .ae-nav-placeholder-copy strong{font-size:10px}}
 @media(max-height:650px) and (max-width:760px){#landingPage .ae-banner{max-height:82px!important}#landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder{height:46px!important}#landingPage .ae-cardgrid{gap:4px!important;padding:5px!important}}
 </style>
-</head>
+<style>html.ae-auth-pending body{visibility:hidden}</style><script>document.documentElement.classList.add("ae-auth-pending")</script></head>
 <body>
 <header>
  <div class="brand"><img class="brand-logo" src="assets/report-art-1.jpg" alt="Applied Energies logo" width="64" height="64"><div><h1>APPLIED ENERGIES</h1><small>Drilling &amp; Shot Report Manager</small></div></div>
@@ -482,5 +482,5 @@ body.report-home>header{display:none!important}
  </section>
 </div>
 <script src="modules/drill-and-navigation.js"></script>
-</body>
+<script type="module" src="auth/module-access.js"></script></body>
 </html>
