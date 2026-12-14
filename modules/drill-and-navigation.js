@@ -203,14 +203,23 @@ function updatePageSelector(){
 function setHole(r,c,k,v,whichPage=pageIndex){let id=cellKey(r,c);const holes=report.pages[whichPage].holes;holes[id] ||= {};if(v==='')delete holes[id][k];else holes[id][k]=v;if(!Object.keys(holes[id]).length)delete holes[id];markDirty()}
  function holeCoord(r,c){return `${r}-${String(c).padStart(2,'0')}`}
  function holeHasDetails(h){return Boolean((h.status||'').trim()||(h.geologyNotes||'').trim())}
- function holeDetailMarker(h){const map={'Complete':'✓','In progress':'D','Not drilled':'—','Wet':'W','Caved / collapsing':'C','Blocked / refusal':'B','Redrill required':'R','Other':'O'};return map[h.status]||(h.geologyNotes?'N':'')}
+ function holeDetailMarker(h){const map={'Complete':'✓','In progress':'D','Not drilled':'—','Wet':'W','Soft/void':'S','Caved / collapsing':'C','Blocked / refusal':'B','Redrill required':'R','Other':'O'};return map[h.status]||(h.geologyNotes?'N':'')}
  function holeDetailTitle(r,c,h){const bits=[h.status,h.geologyNotes?'geology note saved':''].filter(Boolean);return `Status and geology notes for hole ${holeCoord(r,c)}${bits.length?` — ${bits.join('; ')}`:''}`}
  let activeHoleDetails=null;
+ function setHoleStatusForEdit(status,notes){
+  const allowed=['','Not drilled','Wet','Soft/void','Caved / collapsing','Other'];
+  const original=String(status||'');
+  const legacy=!!original&&!allowed.includes(original);
+  $('#holeStatusSelect').value=legacy?'Other':original;
+  const text=String(notes||'');
+  const legacyLine='Previous status: '+original;
+  $('#holeGeologyNotes').value=legacy&&!text.split('\n').includes(legacyLine)?[text,legacyLine].filter(Boolean).join('\n'):text;
+ }
  function openHoleDetails(r,c,whichPage=pageIndex){
   activeHoleDetails={page:whichPage,id:cellKey(r,c),row:r,column:c};
   const hole=report.pages[whichPage]?.holes?.[cellKey(r,c)]||{};
   $('#holeDetailsTitle').textContent=`Hole ${holeCoord(r,c)} · Status and geology notes`;
-  $('#holeStatusSelect').value=hole.status||'';$('#holeGeologyNotes').value=hole.geologyNotes||'';
+  setHoleStatusForEdit(hole.status,hole.geologyNotes);
   $('#holeDetailsOverlay').hidden=false;$('#holeStatusSelect').focus();
  }
  function closeHoleDetails(saveChanges=false){
@@ -572,7 +581,7 @@ $('#importEditableBtn').onclick=()=>$('#importEditableFile').click();
 $('#importEditableFile').addEventListener('change',e=>importEditableReport(e.target.files?.[0]));
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
-fillFields(newFields());restoreActiveDraft();buildGrid();updateMetrics();renderSaved();if(restoredHoleDetailsDraft){const d=restoredHoleDetailsDraft;openHoleDetails(d.row,d.column,d.page);$('#holeStatusSelect').value=d.status||'';$('#holeGeologyNotes').value=d.notes||'';}
+fillFields(newFields());restoreActiveDraft();buildGrid();updateMetrics();renderSaved();if(restoredHoleDetailsDraft){const d=restoredHoleDetailsDraft;openHoleDetails(d.row,d.column,d.page);setHoleStatusForEdit(d.status,d.notes);}
 
 
 // Module navigation. Existing drill report data remains stored under its original keys.
