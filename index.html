@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Applied Energies — Drill Log Preview</title>
+<title>Applied Energies — Choose Division</title>
 <link rel="manifest" href="manifest.webmanifest?v=7">
 <meta name="theme-color" content="#171717">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -293,9 +293,66 @@ body.report-home>header{display:none!important}
 @media(max-width:760px){#landingPage .ae-cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:7px!important}#landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder{height:clamp(48px,7.5vh,64px)!important;border-radius:7px!important}#landingPage .ae-banner{max-height:clamp(78px,16vh,126px)!important}#landingPage .ae-nav-placeholder-copy strong{font-size:10px}}
 @media(max-height:650px) and (max-width:760px){#landingPage .ae-banner{max-height:82px!important}#landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder{height:46px!important}#landingPage .ae-cardgrid{gap:4px!important;padding:5px!important}}
 </style>
+<style id="ae-mobile-touch-layout">
+@media screen {
+ /* The opening page never shows the drill toolbar; only Drill Log enables it. */
+ body.report-home>header, [hidden] { display:none!important; }
+ button:not(:disabled) { touch-action:manipulation; }
+ .ae-role-choice,.ae-module-card,.ae-install-btn { cursor:pointer; touch-action:manipulation; }
+ .ae-role-choice-art,.ae-module-banner,.ae-nav-placeholder-art,.ae-nav-placeholder-copy { pointer-events:none; }
+ .ae-role-choice:focus-visible,.ae-module-card:focus-visible,.ae-install-btn:focus-visible { outline:3px solid #fff;outline-offset:3px; }
+ #roleSelectionPage .ae-role-choice-art { height:130px!important;height:clamp(105px,22vw,155px)!important; }
+ .help-dialog { max-height:90vh;max-height:90dvh; }
+ .help-content { min-height:0;overflow:auto;-webkit-overflow-scrolling:touch; }
+ .help-heading,.help-actions { flex-shrink:0; }
+ .help-actions button { min-height:44px; }
+ #drillStartupStatus { margin:12px auto;padding:12px;max-width:940px;width:calc(100% - 16px);border:1px solid #edb9b9;border-radius:8px;background:#fff4f4;color:#822222;font-size:14px; }
+ #drillStartupStatus button { margin-top:8px; }
+ .ae-nav-top { flex-wrap:wrap; }
+ .grid-wrap { max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch; }
+ #drillLogPage,.panel,.fields,.grid2 { min-width:0; }
+ @media (max-width:900px) {
+  #roleSelectionPage { min-height:100vh;min-height:100dvh;padding:14px 12px 24px; }
+  #roleSelectionPage .ae-role-grid { gap:12px!important; }
+  #roleSelectionPage .ae-role-choice { min-height:120px!important; }
+  #roleSelectionPage .ae-role-choice strong { font-size:24px!important;font-size:clamp(20px,4vw,32px)!important; }
+  #roleSelectionPage .ae-role-choice small { font-size:14px; }
+  #roleSelectionPage .ae-install-btn { min-height:48px;max-width:100%;margin-top:20px; }
+  #landingPage .ae-cardgrid { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:10px!important; }
+  #landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder { min-height:68px!important;height:auto!important;aspect-ratio:4.15 / 1!important;padding:3px!important; }
+  #landingPage .ae-module-banner { width:100%!important;height:auto!important;max-height:100%!important;object-fit:contain!important; }
+  #landingPage .ae-nav-top button,.ae-nav-top button,#blastingBack,#drillLogPage button:not(.hole-detail-btn),header button,#siteBackHome,#vehicleBackHome,#maintenanceBackHome { min-height:44px; }
+  #drillLogPage input:not(.ob):not(.extra):not(.depth),#drillLogPage select,#drillLogPage textarea { font-size:16px; }
+  #drillLogPage .saved-item { flex-wrap:wrap; }
+  header .toolbar,header .brand { min-width:0; }
+  header .toolbar { width:100%;display:flex;flex-wrap:wrap; }
+  header .toolbar button { flex:1 1 140px;white-space:normal!important; }
+  #timeLogFrame,#siteInspectionFrame,#maintenanceFrame,#vehicleInspectionFrame { height:calc(100vh - 76px)!important;height:calc(100dvh - 76px)!important;min-height:440px!important; }
+  #maintenancePage>div { flex-wrap:wrap; }
+ }
+ @media (max-width:520px) {
+  #roleSelectionPage .ae-opening-banner { max-height:none; }
+  #roleSelectionPage .ae-role-grid { grid-template-columns:1fr!important; }
+  #roleSelectionPage .ae-role-choice { padding-bottom:12px!important;gap:7px!important; }
+  #roleSelectionPage .ae-role-choice-art { height:92px!important; }
+  #roleSelectionPage h1 { margin:12px auto 14px; }
+  #landingPage .ae-cardgrid { grid-template-columns:1fr!important;gap:8px!important; }
+  #landingPage .ae-module-card,#landingPage #maintenancePlaceholder,#landingPage #navigatorPlaceholder { min-height:64px!important;max-height:none!important; }
+  #landingPage .ae-module-banner { height:auto!important;width:100%!important; }
+  #landingPage .ae-nav-placeholder-art { height:28px; }
+  #landingPage .ae-nav-top { justify-content:flex-start!important; }
+  #drillLogPage .fields { grid-template-columns:1fr; }
+  .help-overlay { padding:8px; }
+  .help-dialog { max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px); }
+  .help-heading,.help-content,.help-actions { padding:12px; }
+  .help-heading h2 { font-size:17px; }
+  .help-actions button { width:100%; }
+ }
+}
+</style>
 </head>
-<body>
-<header>
+<body class="report-home">
+<header hidden>
  <div class="brand"><img class="brand-logo" src="assets/report-art-1.jpg" alt="Applied Energies logo" width="64" height="64"><div><h1>APPLIED ENERGIES</h1><small>Drilling &amp; Shot Report Manager</small></div></div>
  <div class="toolbar no-print"><button id="backToHome" type="button" style="background:#c62828;border-color:#c62828;color:#fff">← Return to Report Center</button><button id="newBtn">+ New document</button><button class="secondary" id="pdfBtn">Generate PDF / Print</button><button class="secondary" id="helpBtn" type="button">Help / Instructions</button></div>
 </header>
@@ -317,6 +374,7 @@ body.report-home>header{display:none!important}
 <button class="ae-module-card" id="sitePlaceholder" type="button"><img class="ae-module-banner" alt="Site Condition Report" src="assets/report-art-8.jpg"></button>
 <button class="ae-module-card" id="maintenancePlaceholder" type="button" aria-label="Maintenance and Repairs — coming next"><img class="ae-module-banner" alt="Maintenance and Repairs" src="assets/report-art-9.jpg"></button><button class="ae-module-card" id="navigatorPlaceholder" type="button" disabled aria-label="Drill Navigator — coming soon" title="Drill Navigator will be added here when it is ready"><span class="ae-nav-placeholder-art" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="14"/><path d="M42 22 35 35 22 42 29 29z"/><circle cx="32" cy="32" r="2.5"/></svg></span><span class="ae-nav-placeholder-copy"><strong>DRILL NAVIGATOR</strong><small>COMING SOON</small></span></button>
 </div></div>
+<div id="drillStartupStatus" role="status" hidden><span></span><br><button type="button" hidden>Reload app</button></div>
 <div class="landing-footer"><button class="secondary" id="homeHelpBtn" type="button" hidden>Installation Instructions</button><span class="landing-note">Select a report to begin.</span></div>
 </section>
 <section id="siteInspectionPage" hidden aria-label="MSHA Workplace Examination" style="min-height:85vh;background:#edf1f4">
@@ -480,6 +538,119 @@ body.report-home>header{display:none!important}
   <div class="help-actions"><label><input id="iphoneDontShow" type="checkbox"> Don't show automatically again</label><button id="iphoneClose" type="button">Continue to App</button></div>
  </section>
 </div>
-<script src="modules/drill-and-navigation.js"></script>
+<script>
+(function(){
+// Module navigation. Existing drill report data remains stored under its original keys.
+let sharedReportReturnDivision='home';
+function openSharedReportFromBlasting(moduleName){sharedReportReturnDivision='blasting';if(moduleName==='vehicle')openVehicleInspection();else if(moduleName==='site')openSiteInspection();else if(moduleName==='maintenance')openMaintenance();}
+function returnFromSharedReport(){showModule(sharedReportReturnDivision);}
+let appHistoryInitialized=false,currentModule=null;
+function showModule(name,options={}){
+ try {
+ const appState=history.state&&typeof history.state==='object'?history.state:{};
+ if(!appHistoryInitialized){history.replaceState({...appState,aeReportCenterModule:name},'');appHistoryInitialized=true;}
+ else if(options.fromHistory){currentModule=name;}
+ else if(name!==currentModule){history.pushState({...appState,aeReportCenterModule:name},'');}
+ } catch(e) { /* Navigation must work even if browser history is restricted. */ }
+ currentModule=name;
+ if(name!=='home'){waitingForDrill=false;drillStatus.hidden=true;}
+ const home=name==='home',drill=name==='drill',vehicle=name==='vehicle',site=name==='site',time=name==='time',role=name==='role',blasting=name==='blasting',maintenance=name==='maintenance';
+ document.body.classList.toggle('report-home',home||role||blasting);
+ document.getElementById('roleSelectionPage').hidden=!role;
+ document.getElementById('blastingPage').hidden=!blasting;
+ document.getElementById('timeLogPage').hidden=!time;
+ document.getElementById('landingPage').hidden=!home;
+ document.getElementById('drillLogPage').hidden=!drill;
+ document.getElementById('vehicleInspectionPage').hidden=!vehicle;document.getElementById('maintenancePage').hidden=!maintenance;
+ document.getElementById('siteInspectionPage').hidden=!site;
+ document.querySelector('header').hidden=!drill;
+ document.querySelector('header .toolbar').hidden=!drill;
+ document.getElementById('backToHome').hidden=!drill;
+ document.title=role?'Applied Energies — Choose Division':home?'Applied Energies — Drilling Report Center':time?'Applied Energies — Time Log':blasting?'Applied Energies — Blasting':vehicle?'Applied Energies — Vehicle Inspection':site?'Applied Energies — Site Condition Report':'Applied Energies — Drill Log';
+ window.scrollTo(0,0);
+}
+window.addEventListener('popstate',event=>{
+ const previousModule=event.state&&event.state.aeReportCenterModule;
+ if(['role','home','drill','vehicle','site','time','blasting','maintenance'].includes(previousModule))showModule(previousModule,{fromHistory:true});
+});
+// Load the full standalone V6 inspection module into a same-origin embedded document.
+// It retains independent inspection/fleet storage and its own print stylesheet.
+
+
+let siteLoaded=false;
+function openSiteInspection(){
+ if(!siteLoaded){document.getElementById('siteInspectionFrame').src='modules/site-condition.html?v=20261217-mobile';siteLoaded=true;}
+ showModule('site');
+}
+let vehicleLoaded=false;
+function openVehicleInspection(){
+ if(!vehicleLoaded){document.getElementById('vehicleInspectionFrame').src='modules/vehicle-inspection.html?v=20261217-mobile';vehicleLoaded=true;}
+ showModule('vehicle');
+}
+let waitingForDrill=false;
+const drillStatus=document.getElementById('drillStartupStatus');
+function openDrill(){
+ if(!window.AEDrillLogReady){
+  waitingForDrill=true;
+  drillStatus.hidden=false;
+  drillStatus.querySelector('span').textContent=window.AEDrillScriptFinished?'Drill Log could not start. Reload the app to try again. Other reports remain available.':'Loading Drill Log…';
+  drillStatus.querySelector('button').hidden=!window.AEDrillScriptFinished;
+  return;
+ }
+ waitingForDrill=false;drillStatus.hidden=true;
+ showModule('drill');
+ if(!window.AEOpenRecoveredHoleDetails||!window.AEOpenRecoveredHoleDetails())showDrillHelpIfEnabled();
+}
+document.getElementById('openDrillLog').addEventListener('click',openDrill);
+window.addEventListener('ae-drill-ready',()=>{if(waitingForDrill&&currentModule==='home')openDrill();});
+window.aeDrillScriptFinished=function(){window.AEDrillScriptFinished=true;if(waitingForDrill&&currentModule==='home'&&!window.AEDrillLogReady)openDrill();};
+drillStatus.querySelector('button').addEventListener('click',()=>location.reload());
+document.getElementById('vehiclePlaceholder').addEventListener('click',()=>{sharedReportReturnDivision='home';openVehicleInspection();});
+document.getElementById('vehicleBackHome').addEventListener('click',returnFromSharedReport);
+document.getElementById('backToHome').addEventListener('click',()=>showModule('home'));
+let timeLoaded=false;
+
+function openTimeLog(){if(!timeLoaded){document.getElementById('timeLogFrame').src='modules/time-log.html?v=20261217-mobile';timeLoaded=true;}showModule('time');}
+document.getElementById('timeLogPlaceholder').addEventListener('click',openTimeLog);
+document.getElementById('timeBackHome').addEventListener('click',()=>showModule('home'));
+document.getElementById('chooseDrilling').addEventListener('click',()=>showModule('home'));
+document.getElementById('chooseBlasting').addEventListener('click',()=>showModule('blasting'));
+document.getElementById('blastingBack').addEventListener('click',()=>showModule('role'));
+document.getElementById('blastingVehicle').addEventListener('click',()=>openSharedReportFromBlasting('vehicle'));
+document.getElementById('blastingSite').addEventListener('click',()=>openSharedReportFromBlasting('site'));
+document.getElementById('blastingMaintenance').addEventListener('click',()=>openSharedReportFromBlasting('maintenance'));
+document.getElementById('returnRole').addEventListener('click',()=>showModule('role'));
+document.getElementById('roleInstallHelp').addEventListener('click',openIphoneHelp);
+document.getElementById('sitePlaceholder').addEventListener('click',()=>{sharedReportReturnDivision='home';openSiteInspection();});
+let maintenanceLoaded=false;function openMaintenance(){const frame=document.getElementById('maintenanceFrame');if(!maintenanceLoaded){frame.src='modules/maintenance.html?v=20261217-mobile';maintenanceLoaded=true;}else{frame.contentWindow.postMessage('ae-refresh-maintenance','*');}showModule('maintenance');}document.getElementById('maintenancePlaceholder').addEventListener('click',()=>{sharedReportReturnDivision='home';openMaintenance();});document.getElementById('maintenanceBackHome').addEventListener('click',returnFromSharedReport);
+document.getElementById('siteBackHome').addEventListener('click',returnFromSharedReport);
+document.getElementById('homeHelpBtn').addEventListener('click',openIphoneHelp);
+showModule('role');
+
+// Separate help dialogs: iPhone installation on landing, drill instructions on Drill Log.
+const helpOverlay=document.getElementById('helpOverlay');
+const iphoneOverlay=document.getElementById('iphoneOverlay');
+const helpPreferenceKey='appliedEnergiesHideWelcomeV1';
+const iphonePreferenceKey='appliedEnergiesHideIphoneWelcomeV1';
+function getPref(key){try{return localStorage.getItem(key)==='1'}catch(e){return false}}
+function setPref(key,checked){try{localStorage.setItem(key,checked?'1':'0')}catch(e){}}
+function openHelp(){document.getElementById('helpDontShow').checked=getPref(helpPreferenceKey);helpOverlay.hidden=false;document.getElementById('helpClose').focus();}
+function closeHelp(){setPref(helpPreferenceKey,document.getElementById('helpDontShow').checked);helpOverlay.hidden=true;document.getElementById('helpBtn').focus();}
+function openIphoneHelp(){document.getElementById('iphoneDontShow').checked=getPref(iphonePreferenceKey);iphoneOverlay.hidden=false;document.getElementById('iphoneClose').focus();}
+function closeIphoneHelp(){setPref(iphonePreferenceKey,document.getElementById('iphoneDontShow').checked);iphoneOverlay.hidden=true;(document.getElementById('roleSelectionPage').hidden?document.getElementById('homeHelpBtn'):document.getElementById('roleInstallHelp')).focus();}
+function showDrillHelpIfEnabled(){if(!getPref(helpPreferenceKey))openHelp();}
+function showIphoneHelpIfEnabled(){if(!getPref(iphonePreferenceKey))openIphoneHelp();}
+document.getElementById('helpBtn').addEventListener('click',openHelp);
+document.getElementById('helpClose').addEventListener('click',closeHelp);
+document.getElementById('iphoneClose').addEventListener('click',closeIphoneHelp);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!helpOverlay.hidden)closeHelp();else if(!iphoneOverlay.hidden)closeIphoneHelp();}});
+showIphoneHelpIfEnabled();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+
+
+window.AEReportNavigation=true;
+})();
+</script>
+<script defer src="modules/drill-and-navigation.js?v=20261217-mobile" onload="if(window.aeDrillScriptFinished) window.aeDrillScriptFinished()" onerror="if(window.aeDrillScriptFinished) window.aeDrillScriptFinished()"></script>
 </body>
 </html>
